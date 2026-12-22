@@ -1,0 +1,19 @@
+{
+  "appId": "com.itzconsistency.dhakalegends",
+  "appName": "Dhaka Legends",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#1d2621",
+  "android": {
+    "backgroundColor": "#1d2621",
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  }
+}

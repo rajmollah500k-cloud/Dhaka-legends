@@ -1,0 +1,18 @@
+{
+  "name": "dhaka-legends",
+  "version": "1.0.0",
+  "description": "Dhaka Legends - original mobile open-world 3D action game. Developer: @ITZ_Consistency",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "cap:sync": "npx cap sync android",
+    "cap:android": "npx cap add android || true && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
