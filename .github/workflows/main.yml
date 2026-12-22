@@ -1,0 +1,68 @@
+name: Build Dhaka Legends APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prepare web assets
+        run: npm run build
+
+      - name: Add Android platform and sync
+        run: |
+          npx cap add android || true
+          npx cap sync android
+
+      - name: Configure Android (landscape, Android 8+)
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            sed -i 's/android:screenOrientation="[^"]*"/android:screenOrientation="sensorLandscape"/g' "$MANIFEST" || true
+            if ! grep -q 'android:screenOrientation=' "$MANIFEST"; then
+              sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' "$MANIFEST" || true
+            fi
+            grep -q 'android:hardwareAccelerated' "$MANIFEST" || sed -i 's/<application /<application android:hardwareAccelerated="true" /g' "$MANIFEST" || true
+          fi
+          if [ -f "android/variables.gradle" ]; then
+            sed -i "s/minSdkVersion = .*/minSdkVersion = 26/g" android/variables.gradle || true
+            sed -i "s/compileSdkVersion = .*/compileSdkVersion = 35/g" android/variables.gradle || true
+            sed -i "s/targetSdkVersion = .*/targetSdkVersion = 35/g" android/variables.gradle || true
+          fi
+          echo "Android config done"
+
+      - name: Build debug APK
+        working-directory: android
+        run: chmod +x ./gradlew && ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dhaka-Legends-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
